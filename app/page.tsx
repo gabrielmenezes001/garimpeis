@@ -39,7 +39,9 @@ export default function Home() {
       if (matchesValor && matchesValor.length > 0) {
         // Pega apenas o número "21,99" ou "1.234,56"
         const valoresLimpos = matchesValor.map(match => {
-          const numeroStr = match.match(/(\d{1,3}(?:\.\d{3})*,\d{2})/)[1];
+         const numeroStr = match.match(/(\d{1,3}(?:\.\d{3})*,\d{2})/)?.[1];
+
+if (!numeroStr) return 0;
           // Converte "1.234,56" para 1234.56 e "21,99" para 21.99
           return parseFloat(numeroStr.replace('.', '').replace(',', '.'));
         });

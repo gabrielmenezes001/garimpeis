@@ -1,19 +1,15 @@
-import OpenAI from "openai";
-
-const client = new OpenAI({
-  baseURL: "https://openrouter.ai/api/v1",
-  apiKey: process.env.OPENROUTER_API_KEY,
-  defaultHeaders: {
-    "HTTP-Referer": "http://localhost:3000",
-    "X-Title": "Remodelador de Ofertas",
-  },
-});
-
 export async function POST(req) {
-  try {
-    const body = await req.json();
+  const body = await req.json();
 
-    const completion = await client.chat.completions.create({
+  const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${process.env.OPENROUTER_API_KEY}`,
+      "Content-Type": "application/json",
+      "HTTP-Referer": "http://localhost:3000",
+      "X-Title": "Remodelador de Ofertas"
+    },
+    body: JSON.stringify({
       model: "openai/gpt-4o-mini",
       messages: [
         {
@@ -31,24 +27,19 @@ Descrição remodelada
 
 🔗 Link:
 link
-          `,
+          `
         },
         {
           role: "user",
-          content: body.texto,
-        },
-      ],
-    });
+          content: body.texto
+        }
+      ]
+    })
+  });
 
-    return Response.json({
-      resultado: completion.choices[0].message.content,
-    });
+  const data = await response.json();
 
-  } catch (error) {
-    console.log(error);
-
-    return Response.json({
-      resultado: "Erro ao gerar oferta.",
-    });
-  }
+  return Response.json({
+    resultado: data.choices?.[0]?.message?.content || "Erro"
+  });
 }
